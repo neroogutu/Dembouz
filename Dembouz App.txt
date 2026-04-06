@@ -1,0 +1,1197 @@
+%%html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- App View Meta Tags -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#185fa5">
+<title>GeoSolve — Geodesy Problem Solver</title>
+<style>
+:root {
+  --bg: #f9f8f5;
+  --bg2: #ffffff;
+  --bg3: #f1efe8;
+  --text: #1a1a18;
+  --text2: #5f5e5a;
+  --text3: #888780;
+  --border: rgba(0,0,0,0.12);
+  --border2: rgba(0,0,0,0.2);
+  --accent: #185fa5;
+  --accent-bg: #e6f1fb;
+  --success: #3b6d11;
+  --success-bg: #eaf3de;
+  --warn: #854f0b;
+  --warn-bg: #faeeda;
+  --danger: #a32d2d;
+  --danger-bg: #fcebeb;
+  --purple: #533ab7;
+  --purple-bg: #eeedfe;
+  --teal: #0f6e56;
+  --teal-bg: #e1f5ee;
+  --coral: #993c1d;
+  --coral-bg: #faece7;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a;
+    --bg2: #252523;
+    --bg3: #2c2c2a;
+    --text: #e8e6de;
+    --text2: #b4b2a9;
+    --text3: #73726c;
+    --border: rgba(255,255,255,0.1);
+    --border2: rgba(255,255,255,0.18);
+    --accent: #85b7eb;
+    --accent-bg: #042c53;
+    --success: #c0dd97;
+    --success-bg: #173404;
+    --warn: #fac775;
+    --warn-bg: #412402;
+    --danger: #f09595;
+    --danger-bg: #501313;
+    --purple: #afa9ec;
+    --purple-bg: #26215c;
+    --teal: #5dcaa5;
+    --teal-bg: #04342c;
+    --coral: #f0997b;
+    --coral-bg: #4a1b0c;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 260px; background: var(--bg2); border-right: 1px solid var(--border); padding: 0; flex-shrink: 0; overflow-y: auto; }
+.main { flex: 1; overflow-y: auto; padding: 24px; padding-bottom: 80px; } /* Added padding for mobile scrolling */
+
+/* Sidebar */
+.sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid var(--border); }
+.sidebar-header h1 { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: -0.3px; }
+.sidebar-header p { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.nav-section { padding: 12px 8px 4px; }
+.nav-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; padding: 0 8px; margin-bottom: 4px; }
+.nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; border: none; background: none; cursor: pointer; font-size: 13.5px; color: var(--text2); text-align: left; transition: all 0.15s; }
+.nav-btn:hover { background: var(--bg3); color: var(--text); }
+.nav-btn.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.nav-icon { width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+
+/* Cards */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.card-header { margin-bottom: 16px; }
+.card-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.card-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+/* Page header */
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+.page-header p { font-size: 14px; color: var(--text2); margin-top: 4px; }
+.breadcrumb { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--bg3); padding: 4px; border-radius: 10px; }
+.tab-btn { flex: 1; padding: 7px 12px; border: none; background: none; border-radius: 7px; cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.15s; }
+.tab-btn.active { background: var(--bg2); color: var(--text); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 500; color: var(--text2); }
+input, select, textarea { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 14px; color: var(--text); outline: none; transition: border-color 0.15s; width: 100%; font-family: inherit; }
+input:focus, select:focus { border-color: var(--accent); }
+.input-unit { display: flex; align-items: center; }
+.input-unit input { border-radius: 7px 0 0 7px; }
+.input-unit span { background: var(--bg3); border: 1px solid var(--border); border-left: none; border-radius: 0 7px 7px 0; padding: 8px 10px; font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+/* Buttons */
+.btn { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; touch-action: manipulation; }
+.btn:hover { background: var(--bg3); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { opacity: 0.88; }
+.btn-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+/* Result */
+.result-box { background: var(--success-bg); border: 1px solid rgba(63,116,17,0.2); border-radius: var(--radius); padding: 16px; margin-top: 16px; }
+.result-box.error { background: var(--danger-bg); border-color: rgba(163,45,45,0.2); }
+.result-box.info { background: var(--accent-bg); border-color: rgba(24,95,165,0.2); }
+.result-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text3); margin-bottom: 8px; }
+.result-value { font-size: 20px; font-weight: 700; color: var(--success); font-variant-numeric: tabular-nums; }
+.result-box.error .result-value { color: var(--danger); }
+.result-box.info .result-value { color: var(--accent); font-size: 15px; }
+.result-details { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.8; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.metric-card { background: var(--bg3); border-radius: 8px; padding: 12px; }
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.metric-value { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; word-break: break-all; }
+
+/* Steps */
+.steps { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.step { display: flex; gap: 10px; align-items: flex-start; }
+.step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.step-eq { font-family: 'Courier New', monospace; background: var(--bg3); border-radius: 5px; padding: 2px 6px; font-size: 12px; color: var(--purple); display: inline; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; border-bottom: 1px solid var(--border); }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text2); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg3); }
+
+/* Info boxes */
+.info-block { background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: 0 8px 8px 0; padding: 12px 14px; font-size: 13px; color: var(--text2); margin-top: 12px; }
+.formula-block { background: var(--purple-bg); border: 1px solid rgba(83,58,183,0.15); border-radius: var(--radius); padding: 14px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--purple); line-height: 2; margin-top: 12px; overflow-x: auto; }
+
+/* Canvas */
+canvas { max-width: 100%; border-radius: 8px; display: block; margin-top: 12px; }
+
+/* Badge */
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-accent { background: var(--accent-bg); color: var(--accent); }
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-teal { background: var(--teal-bg); color: var(--teal); }
+
+/* Responsive */
+@media (max-width: 720px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+  .form-grid { grid-template-columns: 1fr; }
+  .result-grid { grid-template-columns: 1fr; }
+}
+
+/* Hidden */
+.page { display: none; }
+.page.active { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h1>GeoSolve</h1>
+    <p>Geodesy Problem Solver</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Ellipsoid</div>
+    <button class="nav-btn active" onclick="showPage('radii')">
+      <div class="nav-icon" style="background:var(--accent-bg);color:var(--accent)">M</div>
+      Radii of Curvature
+    </button>
+    <button class="nav-btn" onclick="showPage('cartesian')">
+      <div class="nav-icon" style="background:var(--purple-bg);color:var(--purple)">XY</div>
+      Geodetic ↔ Cartesian
+    </button>
+    <button class="nav-btn" onclick="showPage('heights')">
+      <div class="nav-icon" style="background:var(--teal-bg);color:var(--teal)">H</div>
+      Height Systems
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Geodetic Lines</div>
+    <button class="nav-btn" onclick="showPage('azimuth')">
+      <div class="nav-icon" style="background:var(--coral-bg);color:var(--coral)">Az</div>
+      Azimuth & Distance
+    </button>
+    <button class="nav-btn" onclick="showPage('deflection')">
+      <div class="nav-icon" style="background:var(--warn-bg);color:var(--warn)">Δv</div>
+      Deflection of Vertical
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Earth Models</div>
+    <button class="nav-btn" onclick="showPage('reference')">
+      <div class="nav-icon" style="background:var(--success-bg);color:var(--success)">RE</div>
+      Reference Ellipsoids
+    </button>
+    <button class="nav-btn" onclick="showPage('visualizer')">
+      <div class="nav-icon" style="background:var(--danger-bg);color:var(--danger)">3D</div>
+      Earth Cross-Section
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Astronomy</div>
+    <button class="nav-btn" onclick="showPage('kepler')">
+      <div class="nav-icon" style="background:var(--accent-bg);color:var(--accent)">K</div>
+      Kepler's Laws
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ===== PAGE: RADII OF CURVATURE ===== -->
+  <div class="page active" id="page-radii">
+    <div class="page-header">
+      <div class="breadcrumb">Ellipsoidal Geometry</div>
+      <h2>Radii of Curvature</h2>
+      <p>Compute M (meridian), N (prime vertical), R (Gaussian mean), and Rα (Euler) at any geodetic latitude on any reference ellipsoid.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Input Parameters</div>
+        <div class="card-subtitle">Select an ellipsoid or enter custom semi-axes</div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Reference Ellipsoid</label>
+          <select id="r-ellipsoid" onchange="loadEllipsoid('r')">
+            <option value="wgs84">WGS84 (GPS)</option>
+            <option value="grs80">GRS80</option>
+            <option value="clarke1866">Clarke 1866</option>
+            <option value="clarke1880">Clarke 1880</option>
+            <option value="bessel">Bessel 1841</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Geodetic Latitude φ</label>
+          <div class="input-unit"><input type="number" id="r-lat" value="-1.286" step="0.001" min="-90" max="90"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Semi-major axis a</label>
+          <div class="input-unit"><input type="number" id="r-a" value="6378137.0" step="0.1"><span>m</span></div>
+        </div>
+        <div class="form-group">
+          <label>Inverse flattening 1/f</label>
+          <div class="input-unit"><input type="number" id="r-if" value="298.257223563" step="0.0001" onchange="updateBfromF('r')"><span></span></div>
+        </div>
+        <div class="form-group">
+          <label>Azimuth α (for Rα)</label>
+          <div class="input-unit"><input type="number" id="r-az" value="45" step="1" min="0" max="360"><span>°</span></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="computeRadii()">Compute Radii</button>
+        <button class="btn" onclick="computeRadii(); generateRadiiPlot()">Compute + Plot</button>
+      </div>
+    </div>
+
+    <div id="radii-result" style="display:none">
+      <div class="result-grid">
+        <div class="metric-card">
+          <div class="metric-label">M — Meridian Radius</div>
+          <div class="metric-value" id="res-M">—</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">a(1-e²) / (1-e²sin²φ)^(3/2)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">N — Prime Vertical</div>
+          <div class="metric-value" id="res-N">—</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">a / (1-e²sin²φ)^(1/2)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">R — Gaussian Mean</div>
+          <div class="metric-value" id="res-R">—</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">√(M·N)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rα — Euler Radius</div>
+          <div class="metric-value" id="res-Ra">—</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">MN / (M sin²α + N cos²α)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">First eccentricity e</div>
+          <div class="metric-value" id="res-e">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Semi-minor axis b</div>
+          <div class="metric-value" id="res-b">—</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-title" style="margin-bottom:12px">Step-by-Step Solution</div>
+        <div class="steps" id="radii-steps"></div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-title" style="margin-bottom:8px">M and N vs Latitude (0° – 90°)</div>
+        <div style="position:relative;height:220px"><canvas id="radii-chart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: GEODETIC ↔ CARTESIAN ===== -->
+  <div class="page" id="page-cartesian">
+    <div class="page-header">
+      <div class="breadcrumb">Ellipsoidal Geometry</div>
+      <h2>Geodetic ↔ Cartesian Conversion</h2>
+      <p>Convert between geodetic (φ, λ, h) and 3D Cartesian (X, Y, Z) coordinates on any reference ellipsoid.</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('geo2cart')">Geodetic → Cartesian</button>
+      <button class="tab-btn" onclick="switchTab('cart2geo')">Cartesian → Geodetic</button>
+    </div>
+
+    <div id="tab-geo2cart">
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Reference Ellipsoid</label>
+            <select id="gc-ellipsoid" onchange="loadEllipsoid('gc')">
+              <option value="wgs84">WGS84</option>
+              <option value="grs80">GRS80</option>
+              <option value="clarke1866">Clarke 1866</option>
+              <option value="clarke1880">Clarke 1880</option>
+              <option value="bessel">Bessel 1841</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Latitude φ</label>
+            <div class="input-unit"><input type="number" id="gc-lat" value="-1.286" step="0.0001"><span>°</span></div>
+          </div>
+          <div class="form-group">
+            <label>Longitude λ</label>
+            <div class="input-unit"><input type="number" id="gc-lon" value="36.817" step="0.0001"><span>°</span></div>
+          </div>
+          <div class="form-group">
+            <label>Ellipsoidal height h</label>
+            <div class="input-unit"><input type="number" id="gc-h" value="1661" step="1"><span>m</span></div>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="computeGeo2Cart()">Convert to Cartesian</button></div>
+      </div>
+      <div id="gc-result" style="display:none">
+        <div class="result-grid">
+          <div class="metric-card"><div class="metric-label">X (m)</div><div class="metric-value" id="res-X">—</div></div>
+          <div class="metric-card"><div class="metric-label">Y (m)</div><div class="metric-value" id="res-Y">—</div></div>
+          <div class="metric-card"><div class="metric-label">Z (m)</div><div class="metric-value" id="res-Z">—</div></div>
+          <div class="metric-card"><div class="metric-label">Geocentric distance r (m)</div><div class="metric-value" id="res-r">—</div></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-title" style="margin-bottom:10px">Derivation Steps</div>
+          <div class="steps" id="gc-steps"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-cart2geo" style="display:none">
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Reference Ellipsoid</label>
+            <select id="cg-ellipsoid" onchange="loadEllipsoid('cg')">
+              <option value="wgs84">WGS84</option>
+              <option value="grs80">GRS80</option>
+              <option value="clarke1866">Clarke 1866</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>X (m)</label>
+            <input type="number" id="cg-X" value="5109427.4">
+          </div>
+          <div class="form-group">
+            <label>Y (m)</label>
+            <input type="number" id="cg-Y" value="4015657.2">
+          </div>
+          <div class="form-group">
+            <label>Z (m)</label>
+            <input type="number" id="cg-Z" value="-143476.8">
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" onclick="computeCart2Geo()">Convert to Geodetic</button></div>
+      </div>
+      <div id="cg-result" style="display:none">
+        <div class="result-grid">
+          <div class="metric-card"><div class="metric-label">Latitude φ</div><div class="metric-value" id="res-φ">—</div></div>
+          <div class="metric-card"><div class="metric-label">Longitude λ</div><div class="metric-value" id="res-λ">—</div></div>
+          <div class="metric-card"><div class="metric-label">Ellipsoidal height h</div><div class="metric-value" id="res-h">—</div></div>
+          <div class="metric-card"><div class="metric-label">N at this latitude</div><div class="metric-value" id="res-N2">—</div></div>
+        </div>
+        <div class="info-block">Iterative Bowring method used — typically converges in 2–3 iterations to millimetre accuracy.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: HEIGHT SYSTEMS ===== -->
+  <div class="page" id="page-heights">
+    <div class="page-header">
+      <div class="breadcrumb">Reference Surfaces</div>
+      <h2>Height Systems & Geoidal Undulation</h2>
+      <p>Relate ellipsoidal height (h), orthometric height (H), and geoidal undulation (N) using N = h − H.</p>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Known quantity</label>
+          <select id="ht-known" onchange="updateHeightForm()">
+            <option value="h_H">h and H → compute N</option>
+            <option value="h_N">h and N → compute H</option>
+            <option value="H_N">H and N → compute h</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ellipsoidal height h (GPS/GNSS)</label>
+          <div class="input-unit"><input type="number" id="ht-h" value="1696.5" step="0.001"><span>m</span></div>
+        </div>
+        <div class="form-group">
+          <label>Orthometric height H (levelling)</label>
+          <div class="input-unit"><input type="number" id="ht-H" value="1661.2" step="0.001"><span>m</span></div>
+        </div>
+        <div class="form-group">
+          <label>Geoidal undulation N (geoid model)</label>
+          <div class="input-unit"><input type="number" id="ht-N" value="35.3" step="0.001"><span>m</span></div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="computeHeight()">Solve</button></div>
+    </div>
+    <div id="ht-result" style="display:none">
+      <div class="card">
+        <div class="result-label">Result</div>
+        <div class="result-value" id="ht-ans">—</div>
+        <div class="result-details" id="ht-detail"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">Visual cross-section</div>
+        <canvas id="ht-canvas" height="160"></canvas>
+        <div style="font-size:12px;color:var(--text3);margin-top:8px">N = h − H &nbsp;|&nbsp; Positive N means geoid is above ellipsoid</div>
+      </div>
+      <div class="info-block">
+        <strong>Real-world note:</strong> For Nairobi (Kenya), GPS gives h ≈ 1696 m while levelled height H ≈ 1661 m — geoidal undulation N ≈ +35 m. EGM2008 provides N values globally at 1′ resolution.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: AZIMUTH & DISTANCE ===== -->
+  <div class="page" id="page-azimuth">
+    <div class="page-header">
+      <div class="breadcrumb">Geodetic Lines</div>
+      <h2>Geodetic Azimuth & Distance</h2>
+      <p>Solve the inverse geodetic problem using Vincenty's formulae — compute the geodesic distance and azimuths between two points on the ellipsoid.</p>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Reference Ellipsoid</label>
+          <select id="az-ellipsoid">
+            <option value="wgs84">WGS84</option>
+            <option value="grs80">GRS80</option>
+          </select>
+        </div>
+        <div style="grid-column:1/-1;height:1px;background:var(--border)"></div>
+        <div class="form-group">
+          <label>Point 1 — Latitude φ₁</label>
+          <div class="input-unit"><input type="number" id="az-lat1" value="-1.286" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Point 1 — Longitude λ₁</label>
+          <div class="input-unit"><input type="number" id="az-lon1" value="36.817" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Point 2 — Latitude φ₂</label>
+          <div class="input-unit"><input type="number" id="az-lat2" value="51.5074" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Point 2 — Longitude λ₂</label>
+          <div class="input-unit"><input type="number" id="az-lon2" value="-0.1278" step="0.0001"><span>°</span></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="computeVincenty()">Solve Inverse Problem</button>
+        <button class="btn" onclick="setPoints('nairobi_mombasa')">Nairobi → Mombasa</button>
+        <button class="btn" onclick="setPoints('nairobi_london')">Nairobi → London</button>
+      </div>
+    </div>
+    <div id="az-result" style="display:none">
+      <div class="result-grid">
+        <div class="metric-card"><div class="metric-label">Geodesic distance s</div><div class="metric-value" id="res-dist">—</div></div>
+        <div class="metric-card"><div class="metric-label">Forward azimuth α₁₂</div><div class="metric-value" id="res-az12">—</div></div>
+        <div class="metric-card"><div class="metric-label">Reverse azimuth α₂₁</div><div class="metric-value" id="res-az21">—</div></div>
+        <div class="metric-card"><div class="metric-label">Equivalent sphere Δ</div><div class="metric-value" id="res-sphere">—</div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-title" style="margin-bottom:10px">Vincenty Iteration Trace</div>
+        <div id="vincenty-trace" style="font-size:12px;font-family:monospace;color:var(--text2);line-height:2;background:var(--bg3);padding:12px;border-radius:8px;max-height:200px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: DEFLECTION OF VERTICAL ===== -->
+  <div class="page" id="page-deflection">
+    <div class="page-header">
+      <div class="breadcrumb">Geodetic Astronomy</div>
+      <h2>Deflection of the Vertical</h2>
+      <p>Compute the astro-geodetic deflection components ξ (meridian) and η (prime vertical) from astronomic and geodetic coordinates.</p>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Astronomic Latitude Φ</label>
+          <div class="input-unit"><input type="number" id="dv-bigphi" value="-1.2898" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Geodetic Latitude φ</label>
+          <div class="input-unit"><input type="number" id="dv-phi" value="-1.2862" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Astronomic Longitude Λ</label>
+          <div class="input-unit"><input type="number" id="dv-bigL" value="36.822" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Geodetic Longitude λ</label>
+          <div class="input-unit"><input type="number" id="dv-lambda" value="36.817" step="0.0001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Astronomic Azimuth A</label>
+          <div class="input-unit"><input type="number" id="dv-A" value="152.3" step="0.001"><span>°</span></div>
+        </div>
+        <div class="form-group">
+          <label>Zenith distance z</label>
+          <div class="input-unit"><input type="number" id="dv-z" value="82.5" step="0.1"><span>°</span></div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="computeDeflection()">Compute</button></div>
+    </div>
+    <div id="dv-result" style="display:none">
+      <div class="result-grid">
+        <div class="metric-card"><div class="metric-label">ξ — Meridian component</div><div class="metric-value" id="res-xi">—</div></div>
+        <div class="metric-card"><div class="metric-label">η — Prime vertical</div><div class="metric-value" id="res-eta">—</div></div>
+        <div class="metric-card"><div class="metric-label">Total θ = √(ξ²+η²)</div><div class="metric-value" id="res-theta">—</div></div>
+        <div class="metric-card"><div class="metric-label">Laplace correction (A−α)</div><div class="metric-value" id="res-laplace">—</div></div>
+      </div>
+      <div class="formula-block">
+        ξ  = Φ − φ<br>
+        η  = (Λ − λ) × cos φ<br>
+        (A − α) = η tan φ + (ξ sin A − η cos A) cot z
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: REFERENCE ELLIPSOIDS ===== -->
+  <div class="page" id="page-reference">
+    <div class="page-header">
+      <div class="breadcrumb">Earth Models</div>
+      <h2>Reference Ellipsoids</h2>
+      <p>Historical and modern reference ellipsoids with their defining parameters.</p>
+    </div>
+    <div class="card">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Name</th><th>Year</th><th>a (m)</th><th>1/f</th><th>Region / Use</th><th>Status</th></tr></thead>
+          <tbody id="ellipsoid-table"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Ellipsoid Comparison — Flattening</div>
+      <div style="position:relative;height:200px"><canvas id="ellipsoid-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: EARTH CROSS-SECTION ===== -->
+  <div class="page" id="page-visualizer">
+    <div class="page-header">
+      <div class="breadcrumb">Earth Models</div>
+      <h2>Earth Surface Cross-Section</h2>
+      <p>Interactive visualization of terrain, geoid, and ellipsoid surfaces.</p>
+    </div>
+    <div class="card">
+      <canvas id="earth-canvas" height="340" style="width:100%;border-radius:8px;cursor:crosshair"></canvas>
+      <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:3px;background:#4a9e7a;border-radius:2px;display:inline-block"></span>Terrain</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:3px;background:#3a7ac8;border-radius:2px;display:inline-block"></span>Geoid (mean sea level)</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:3px;background:#e07830;border-radius:2px;display:inline-block"></span>Reference Ellipsoid</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:2px;background:var(--text3);border-radius:2px;display:inline-block;border-top:2px dashed var(--text3)"></span>Plumbline</span>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" onclick="animateEarth()">Animate</button>
+        <button class="btn" onclick="drawEarthSection(false)">Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:10px">Height relationships at a point</div>
+      <div class="result-grid">
+        <div class="metric-card"><div class="metric-label">Ellipsoidal height h</div><div class="metric-value">GPS-derived, above ellipsoid</div></div>
+        <div class="metric-card"><div class="metric-label">Orthometric height H</div><div class="metric-value">From levelling, above geoid</div></div>
+        <div class="metric-card"><div class="metric-label">Geoidal undulation N</div><div class="metric-value">N = h − H</div></div>
+        <div class="metric-card"><div class="metric-label">Ellipsoidal normal</div><div class="metric-value">⊥ to ellipsoid surface</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE: KEPLER'S LAWS ===== -->
+  <div class="page" id="page-kepler">
+    <div class="page-header">
+      <div class="breadcrumb">Geodetic Astronomy</div>
+      <h2>Kepler's Laws & Earth's Orbit</h2>
+      <p>Interactive exploration of Earth's annual motion and orbital parameters relevant to geodetic astronomy.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Orbital Velocity Calculator</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Day of year (1-365)</label>
+          <input type="number" id="kep-day" value="1" min="1" max="365" oninput="computeKepler()">
+        </div>
+        <div class="form-group">
+          <label>Orbital period T (days)</label>
+          <input type="number" id="kep-T" value="365.25" step="0.01" oninput="computeKepler()">
+        </div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="metric-card"><div class="metric-label">Earth-Sun distance r</div><div class="metric-value" id="kep-r">—</div></div>
+      <div class="metric-card"><div class="metric-label">Orbital speed v</div><div class="metric-value" id="kep-v">—</div></div>
+      <div class="metric-card"><div class="metric-label">Perihelion (≈ 3 Jan)</div><div class="metric-value">147,100,000 km</div></div>
+      <div class="metric-card"><div class="metric-label">Aphelion (≈ 4 Jul)</div><div class="metric-value">152,100,000 km</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title" style="margin-bottom:8px">Earth's orbit — distance from Sun</div>
+      <div style="position:relative;height:220px"><canvas id="kepler-chart"></canvas></div>
+    </div>
+    <div class="info-block" style="margin-top:0">
+      <strong>Kepler's 2nd Law:</strong> Earth sweeps equal areas in equal times — it moves faster near perihelion (Jan) and slower near aphelion (Jul). The sidereal year = 365.2564 days; the solar year = 365.2422 days. The ~20 min difference causes the precession of the equinoxes over ~26,000 years.
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ============================================================
+// ELLIPSOID DATABASE
+// ============================================================
+const ELLIPSOIDS = {
+  wgs84:      { name:'WGS84',        year:1984, a:6378137.0,    invf:298.257223563, region:'Global (GPS)' },
+  grs80:      { name:'GRS80',        year:1980, a:6378137.0,    invf:298.257222101, region:'Global (ITRS)' },
+  clarke1866: { name:'Clarke 1866',  year:1866, a:6378206.4,    invf:294.978698214, region:'N. America' },
+  clarke1880: { name:'Clarke 1880',  year:1880, a:6378249.145,  invf:293.465,       region:'Africa / France' },
+  bessel:     { name:'Bessel 1841',  year:1841, a:6377397.155,  invf:299.1528128,   region:'Central Europe' },
+  hayford:    { name:'Hayford 1910', year:1910, a:6378388.0,    invf:297.0,         region:'International 1924' },
+  airy:       { name:'Airy 1830',    year:1830, a:6377563.396,  invf:299.3249646,   region:'UK (OSGB)' },
+  everest:    { name:'Everest 1830', year:1830, a:6377276.345,  invf:300.8017,      region:'South Asia' },
+};
+
+function getEllipsoid(key) {
+  const e = ELLIPSOIDS[key] || ELLIPSOIDS.wgs84;
+  const a = e.a, f = 1/e.invf;
+  const b = a*(1-f);
+  const e2 = (a*a - b*b)/(a*a);
+  const ep2 = (a*a - b*b)/(b*b);
+  return { a, b, f, invf:e.invf, e2, ep2, e:Math.sqrt(e2) };
+}
+
+function loadEllipsoid(prefix) {
+  const sel = document.getElementById(prefix+'-ellipsoid');
+  if (!sel) return;
+  const key = sel.value;
+  const E = getEllipsoid(key);
+  const aEl = document.getElementById(prefix+'-a');
+  const ifEl = document.getElementById(prefix+'-if');
+  if (aEl) aEl.value = E.a.toFixed(3);
+  if (ifEl) ifEl.value = E.invf.toFixed(9);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  // Lazy-render charts
+  if (id === 'reference') renderReferenceTable();
+  if (id === 'visualizer') drawEarthSection(false);
+  if (id === 'kepler') { renderKeplerChart(); computeKepler(); }
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-geo2cart').style.display = tab==='geo2cart'?'block':'none';
+  document.getElementById('tab-cart2geo').style.display = tab==='cart2geo'?'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',[0,1][i]===(['geo2cart','cart2geo'].indexOf(tab))));
+}
+
+// ============================================================
+// RADII OF CURVATURE
+// ============================================================
+function computeRadii() {
+  const a = parseFloat(document.getElementById('r-a').value);
+  const invf = parseFloat(document.getElementById('r-if').value);
+  const φ_deg = parseFloat(document.getElementById('r-lat').value);
+  const α_deg = parseFloat(document.getElementById('r-az').value);
+  const φ = φ_deg * Math.PI/180;
+  const α = α_deg * Math.PI/180;
+  const f = 1/invf, b = a*(1-f);
+  const e2 = (a*a-b*b)/(a*a);
+  const e = Math.sqrt(e2);
+  const sinφ = Math.sin(φ), sin2φ = sinφ*sinφ;
+  const W = Math.sqrt(1 - e2*sin2φ);
+  const M = a*(1-e2) / Math.pow(W, 3);
+  const N = a / W;
+  const R = Math.sqrt(M*N);
+  const Ra = M*N / (M*Math.pow(Math.sin(α),2) + N*Math.pow(Math.cos(α),2));
+
+  document.getElementById('res-M').textContent = M.toFixed(3)+' m';
+  document.getElementById('res-N').textContent = N.toFixed(3)+' m';
+  document.getElementById('res-R').textContent = R.toFixed(3)+' m';
+  document.getElementById('res-Ra').textContent = Ra.toFixed(3)+' m';
+  document.getElementById('res-e').textContent = e.toFixed(9);
+  document.getElementById('res-b').textContent = b.toFixed(3)+' m';
+
+  const steps = document.getElementById('radii-steps');
+  steps.innerHTML = `
+    <div class="step"><div class="step-num">1</div><div class="step-text">Compute b: <span class="step-eq">b = a(1-f) = ${a.toFixed(3)}×(1-1/${invf.toFixed(6)}) = ${b.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">First eccentricity: <span class="step-eq">e² = (a²-b²)/a² = ${e2.toFixed(9)}</span></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Auxiliary: <span class="step-eq">W = √(1-e²sin²φ) = √(1-${e2.toFixed(7)}×${sin2φ.toFixed(6)}) = ${W.toFixed(8)}</span></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text">Meridian radius: <span class="step-eq">M = a(1-e²)/W³ = ${M.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">5</div><div class="step-text">Prime vertical: <span class="step-eq">N = a/W = ${N.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">6</div><div class="step-text">Gaussian mean: <span class="step-eq">R = √(MN) = √(${M.toFixed(2)}×${N.toFixed(2)}) = ${R.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">7</div><div class="step-text">Euler (az=${α_deg}°): <span class="step-eq">Rα = MN/(M sin²α + N cos²α) = ${Ra.toFixed(3)} m</span></div></div>
+  `;
+  document.getElementById('radii-result').style.display = 'block';
+  generateRadiiPlot();
+}
+
+let radiiChartInst = null;
+function generateRadiiPlot() {
+  const a = parseFloat(document.getElementById('r-a').value);
+  const invf = parseFloat(document.getElementById('r-if').value);
+  const f = 1/invf, b = a*(1-f), e2 = (a*a-b*b)/(a*a);
+  const lats = [], Ms = [], Ns = [];
+  for (let deg=0; deg<=90; deg+=2) {
+    const φ = deg*Math.PI/180;
+    const W = Math.sqrt(1-e2*Math.pow(Math.sin(φ),2));
+    lats.push(deg);
+    Ms.push((a*(1-e2)/Math.pow(W,3)/1000).toFixed(2));
+    Ns.push((a/W/1000).toFixed(2));
+  }
+  const ctx = document.getElementById('radii-chart').getContext('2d');
+  if (radiiChartInst) radiiChartInst.destroy();
+  radiiChartInst = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:lats,
+      datasets:[
+        {label:'M (km)',data:Ms,borderColor:'#185fa5',backgroundColor:'transparent',tension:0.3,pointRadius:0},
+        {label:'N (km)',data:Ns,borderColor:'#0f6e56',backgroundColor:'transparent',tension:0.3,pointRadius:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{title:{display:true,text:'Latitude (°)'},ticks:{color:'#888'}},
+        y:{title:{display:true,text:'Radius (km)'},ticks:{color:'#888'}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// GEODETIC ↔ CARTESIAN
+// ============================================================
+function computeGeo2Cart() {
+  const key = document.getElementById('gc-ellipsoid').value;
+  const E = getEllipsoid(key);
+  const φ = parseFloat(document.getElementById('gc-lat').value)*Math.PI/180;
+  const λ = parseFloat(document.getElementById('gc-lon').value)*Math.PI/180;
+  const h = parseFloat(document.getElementById('gc-h').value);
+  const sinφ = Math.sin(φ), cosφ = Math.cos(φ);
+  const W = Math.sqrt(1-E.e2*sinφ*sinφ);
+  const N = E.a/W;
+  const X = (N+h)*cosφ*Math.cos(λ);
+  const Y = (N+h)*cosφ*Math.sin(λ);
+  const Z = (N*(1-E.e2)+h)*sinφ;
+  const r = Math.sqrt(X*X+Y*Y+Z*Z);
+
+  document.getElementById('res-X').textContent = X.toFixed(3)+' m';
+  document.getElementById('res-Y').textContent = Y.toFixed(3)+' m';
+  document.getElementById('res-Z').textContent = Z.toFixed(3)+' m';
+  document.getElementById('res-r').textContent = r.toFixed(3)+' m';
+
+  const steps = document.getElementById('gc-steps');
+  steps.innerHTML = `
+    <div class="step"><div class="step-num">1</div><div class="step-text">Compute N: <span class="step-eq">N = a/W = ${N.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><span class="step-eq">X = (N+h) cos φ cos λ = ${X.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><span class="step-eq">Y = (N+h) cos φ sin λ = ${Y.toFixed(3)} m</span></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><span class="step-eq">Z = [N(1-e²)+h] sin φ = ${Z.toFixed(3)} m</span></div></div>
+  `;
+  document.getElementById('gc-result').style.display = 'block';
+}
+
+function computeCart2Geo() {
+  const key = document.getElementById('cg-ellipsoid').value;
+  const E = getEllipsoid(key);
+  const X = parseFloat(document.getElementById('cg-X').value);
+  const Y = parseFloat(document.getElementById('cg-Y').value);
+  const Z = parseFloat(document.getElementById('cg-Z').value);
+  const λ = Math.atan2(Y,X);
+  const p = Math.sqrt(X*X+Y*Y);
+  // Bowring iterative
+  let β = Math.atan2(Z, (1-E.f)*p);
+  let φ = 0;
+  for(let i=0;i<10;i++){
+    const sinβ = Math.sin(β);
+    φ = Math.atan2(Z + E.e2/(1-E.f)*E.a*sinβ*sinβ*sinβ, p - E.e2*E.a*Math.pow(Math.cos(β),3));
+    β = Math.atan2((1-E.f)*Math.sin(φ), Math.cos(φ));
+  }
+  const sinφ = Math.sin(φ);
+  const W = Math.sqrt(1-E.e2*sinφ*sinφ);
+  const N = E.a/W;
+  const h = p/Math.cos(φ) - N;
+
+  document.getElementById('res-φ').textContent = (φ*180/Math.PI).toFixed(7)+'°';
+  document.getElementById('res-λ').textContent = (λ*180/Math.PI).toFixed(7)+'°';
+  document.getElementById('res-h').textContent = h.toFixed(3)+' m';
+  document.getElementById('res-N2').textContent = N.toFixed(3)+' m';
+  document.getElementById('cg-result').style.display = 'block';
+}
+
+// ============================================================
+// HEIGHT SYSTEMS
+// ============================================================
+function computeHeight() {
+  const known = document.getElementById('ht-known').value;
+  const h = parseFloat(document.getElementById('ht-h').value);
+  const H = parseFloat(document.getElementById('ht-H').value);
+  const N = parseFloat(document.getElementById('ht-N').value);
+  let ans, detail, label;
+  if (known==='h_H') { const r=h-H; ans=r.toFixed(3)+' m'; detail=`N = h − H = ${h} − ${H} = ${r.toFixed(3)} m`; label='Geoidal undulation N'; }
+  else if(known==='h_N') { const r=h-N; ans=r.toFixed(3)+' m'; detail=`H = h − N = ${h} − ${N} = ${r.toFixed(3)} m`; label='Orthometric height H'; }
+  else { const r=H+N; ans=r.toFixed(3)+' m'; detail=`h = H + N = ${H} + ${N} = ${r.toFixed(3)} m`; label='Ellipsoidal height h'; }
+
+  document.querySelector('#ht-result .result-label').textContent = label;
+  document.getElementById('ht-ans').textContent = ans;
+  document.getElementById('ht-detail').textContent = detail;
+  document.getElementById('ht-result').style.display = 'block';
+  drawHeightDiagram(h, H, h-H);
+}
+
+function drawHeightDiagram(h, H, Nval) {
+  const canvas = document.getElementById('ht-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 600;
+  const W=canvas.width, CH=160;
+  canvas.height = CH;
+  ctx.clearRect(0,0,W,CH);
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const textC = isDark?'#b4b2a9':'#5f5e5a';
+  const ellY=120, geoidY=95, terrainY=40;
+  // Ellipsoid line
+  ctx.strokeStyle='#e07830'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(20,ellY); ctx.lineTo(W-20,ellY); ctx.stroke();
+  ctx.fillStyle='#e07830'; ctx.font='11px system-ui'; ctx.fillText('Ellipsoid',22,ellY-4);
+  // Geoid line
+  ctx.strokeStyle='#3a7ac8'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let x=20;x<W-20;x++){
+    const y = geoidY + 6*Math.sin((x-20)*0.04);
+    if(x===20) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#3a7ac8'; ctx.fillText('Geoid',22,geoidY-10);
+  // Terrain
+  ctx.strokeStyle='#4a9e7a'; ctx.lineWidth=2;
+  ctx.beginPath();
+  for(let x=20;x<W-20;x++){
+    const y = terrainY + 8*Math.sin((x-20)*0.025+1) + 4*Math.sin((x-20)*0.08);
+    if(x===20) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#4a9e7a'; ctx.fillText('Terrain',22,terrainY-4);
+  // Point P
+  const px=W/2;
+  ctx.fillStyle='#185fa5'; ctx.beginPath(); ctx.arc(px,30,4,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle=textC; ctx.font='bold 11px system-ui'; ctx.fillText('P',px+6,32);
+  // h arrow
+  ctx.strokeStyle='#185fa5'; ctx.lineWidth=1.2;
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(px,30); ctx.lineTo(px,ellY); ctx.stroke();
+  ctx.fillStyle='#185fa5'; ctx.fillText('h='+h.toFixed(0)+'m',px+4,(30+ellY)/2);
+  // H line
+  ctx.strokeStyle=isDark?'#888':'#666'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(px,30); ctx.lineTo(px,geoidY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=isDark?'#888':'#555'; ctx.fillText('H='+H.toFixed(0)+'m',px-40,(30+geoidY)/2);
+  // N label
+  ctx.fillStyle=textC; ctx.fillText('N='+Nval.toFixed(1)+'m',px+6,(geoidY+ellY)/2+2);
+}
+
+// ============================================================
+// VINCENTY INVERSE
+// ============================================================
+function setPoints(preset) {
+  const pts = {
+    nairobi_mombasa:{lat1:-1.286,lon1:36.817,lat2:-4.043,lon2:39.668},
+    nairobi_london: {lat1:-1.286,lon1:36.817,lat2:51.5074,lon2:-0.1278}
+  }[preset];
+  document.getElementById('az-lat1').value = pts.lat1;
+  document.getElementById('az-lon1').value = pts.lon1;
+  document.getElementById('az-lat2').value = pts.lat2;
+  document.getElementById('az-lon2').value = pts.lon2;
+}
+
+function computeVincenty() {
+  const key = document.getElementById('az-ellipsoid').value;
+  const E = getEllipsoid(key);
+  const φ1=parseFloat(document.getElementById('az-lat1').value)*Math.PI/180;
+  const λ1=parseFloat(document.getElementById('az-lon1').value)*Math.PI/180;
+  const φ2=parseFloat(document.getElementById('az-lat2').value)*Math.PI/180;
+  const λ2=parseFloat(document.getElementById('az-lon2').value)*Math.PI/180;
+  const {a,b,f}=E;
+  const U1=Math.atan((1-f)*Math.tan(φ1)), U2=Math.atan((1-f)*Math.tan(φ2));
+  const L=λ2-λ1;
+  let λ=L, λp, iter=0, trace='';
+  let sinσ,cosσ,σ,sinα,cos2α,cosσm,C,s,az1,az2;
+  do {
+    sinσ=Math.sqrt(Math.pow(Math.cos(U2)*Math.sin(λ),2)+Math.pow(Math.cos(U1)*Math.sin(U2)-Math.sin(U1)*Math.cos(U2)*Math.cos(λ),2));
+    if(sinσ===0){s=0;break;}
+    cosσ=Math.sin(U1)*Math.sin(U2)+Math.cos(U1)*Math.cos(U2)*Math.cos(λ);
+    σ=Math.atan2(sinσ,cosσ);
+    sinα=Math.cos(U1)*Math.cos(U2)*Math.sin(λ)/sinσ;
+    cos2α=1-sinα*sinα;
+    cosσm=cosσ-(cos2α===0?0:2*Math.sin(U1)*Math.sin(U2)/cos2α);
+    C=f/16*cos2α*(4+f*(4-3*cos2α));
+    λp=λ;
+    λ=L+(1-C)*f*sinα*(σ+C*sinσ*(cosσm+C*cosσ*(2*cosσm*cosσm-1)));
+    iter++;
+    trace+=`Iter ${iter}: λ=${(λ*180/Math.PI).toFixed(8)}° Δλ=${Math.abs(λ-λp).toExponential(2)}\n`;
+  } while(Math.abs(λ-λp)>1e-12 && iter<100);
+
+  const u2=cos2α*(a*a-b*b)/(b*b);
+  const A2=1+u2/16384*(4096+u2*(-768+u2*(320-175*u2)));
+  const B2=u2/1024*(256+u2*(-128+u2*(74-47*u2)));
+  const Δσ=B2*sinσ*(cosσm+B2/4*(cosσ*(2*cosσm*cosσm-1)-B2/6*cosσm*(-3+4*sinσ*sinσ)*(-3+4*cosσm*cosσm)));
+  s=b*A2*(σ-Δσ);
+  az1=Math.atan2(Math.cos(U2)*Math.sin(λ), Math.cos(U1)*Math.sin(U2)-Math.sin(U1)*Math.cos(U2)*Math.cos(λ));
+  az2=Math.atan2(Math.cos(U1)*Math.sin(λ), -Math.sin(U1)*Math.cos(U2)+Math.cos(U1)*Math.sin(U2)*Math.cos(λ));
+  const sphereDist = 6371000*Math.acos(Math.sin(φ1)*Math.sin(φ2)+Math.cos(φ1)*Math.cos(φ2)*Math.cos(λ2-λ1));
+
+  function az(r){let d=r*180/Math.PI; if(d<0)d+=360; return d.toFixed(5)+'°';}
+  document.getElementById('res-dist').textContent = (s/1000).toFixed(3)+' km';
+  document.getElementById('res-az12').textContent = az(az1);
+  document.getElementById('res-az21').textContent = az(az2+Math.PI);
+  document.getElementById('res-sphere').textContent = (sphereDist/1000).toFixed(3)+' km';
+  document.getElementById('vincenty-trace').textContent = trace;
+  document.getElementById('az-result').style.display = 'block';
+}
+
+// ============================================================
+// DEFLECTION OF VERTICAL
+// ============================================================
+function computeDeflection() {
+  const Φ=parseFloat(document.getElementById('dv-bigphi').value);
+  const φ=parseFloat(document.getElementById('dv-phi').value);
+  const Λ=parseFloat(document.getElementById('dv-bigL').value);
+  const λ=parseFloat(document.getElementById('dv-lambda').value);
+  const A=parseFloat(document.getElementById('dv-A').value);
+  const z=parseFloat(document.getElementById('dv-z').value);
+  const ξ=(Φ-φ)*3600; // arcsec
+  const η=(Λ-λ)*Math.cos(φ*Math.PI/180)*3600;
+  const θ=Math.sqrt(ξ*ξ+η*η);
+  // Laplace: (A-α) = η tanφ + (ξ sinA - η cosA) cot z
+  const Arad=A*Math.PI/180, zrad=z*Math.PI/180;
+  const laplace=η*Math.tan(φ*Math.PI/180)+(ξ*Math.sin(Arad)-η*Math.cos(Arad))/Math.tan(zrad);
+  document.getElementById('res-xi').textContent = ξ.toFixed(2)+'"';
+  document.getElementById('res-eta').textContent = η.toFixed(2)+'"';
+  document.getElementById('res-theta').textContent = θ.toFixed(2)+'"';
+  document.getElementById('res-laplace').textContent = laplace.toFixed(2)+'"';
+  document.getElementById('dv-result').style.display = 'block';
+}
+
+// ============================================================
+// REFERENCE ELLIPSOID TABLE
+// ============================================================
+let ellChart = null;
+function renderReferenceTable() {
+  const tb = document.getElementById('ellipsoid-table');
+  const data = [
+    {name:'Airy 1830',year:1830,a:6377563.396,invf:299.3249646,region:'UK (OSGB36)'},
+    {name:'Everest 1830',year:1830,a:6377276.345,invf:300.8017,region:'South/SE Asia'},
+    {name:'Bessel 1841',year:1841,a:6377397.155,invf:299.153,region:'Central Europe'},
+    {name:'Clarke 1866',year:1866,a:6378206.4,invf:294.979,region:'North America'},
+    {name:'Clarke 1880',year:1880,a:6378249.145,invf:293.465,region:'Africa, France'},
+    {name:'Helmert 1906',year:1906,a:6378200.0,invf:298.3,region:'Middle East'},
+    {name:'Hayford 1910',year:1910,a:6378388.0,invf:297.0,region:'International 1924'},
+    {name:'Krassovsky 1940',year:1940,a:6378245.0,invf:298.3,region:'Soviet/Russia'},
+    {name:'GRS67',year:1967,a:6378160.0,invf:298.247,region:'Pre-WGS'},
+    {name:'GRS80',year:1980,a:6378137.0,invf:298.257222,region:'Global ITRS'},
+    {name:'WGS84',year:1984,a:6378137.0,invf:298.257224,region:'GPS / Global'},
+    {name:'CGCS2000',year:2000,a:6378137.0,invf:298.257222,region:'China'},
+  ];
+  tb.innerHTML = data.map(d=>{
+    const f = 1/d.invf;
+    const isGlobal = d.name.includes('WGS')||d.name.includes('GRS80')||d.name.includes('CGCS');
+    const badge = isGlobal?`<span class="badge badge-success">Current</span>`:d.year>=1960?`<span class="badge badge-teal">Modern</span>`:`<span class="badge badge-warn">Historic</span>`;
+    return `<tr><td style="font-weight:500;color:var(--text)">${d.name}</td><td>${d.year}</td><td>${d.a.toLocaleString()}</td><td>${d.invf.toFixed(3)}</td><td style="color:var(--text3);font-size:12px">${d.region}</td><td>${badge}</td></tr>`;
+  }).join('');
+  // Flattening chart
+  const ctx = document.getElementById('ellipsoid-chart').getContext('2d');
+  if(ellChart) ellChart.destroy();
+  ellChart = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:data.map(d=>d.name.replace(' ','\\n')),
+      datasets:[{label:'1/f',data:data.map(d=>d.invf),backgroundColor:'#3a6db5'}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#888',font:{size:10}},grid:{display:false}},
+        y:{min:293,max:302,title:{display:true,text:'1/f'},ticks:{color:'#888'}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// EARTH CROSS-SECTION VISUALIZER
+// ============================================================
+let earthAnim = null;
+function drawEarthSection(animate) {
+  const canvas = document.getElementById('earth-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = canvas.offsetWidth || 700;
+  const H = 340;
+  canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const t = animate ? Date.now()/1000 : 0;
+
+  // Ellipsoid (orange)
+  ctx.beginPath();
+  ctx.strokeStyle = '#e07830'; ctx.lineWidth = 2;
+  ctx.ellipse(W/2, H+60, W*0.46, 100, 0, Math.PI, 2*Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#e07830'; ctx.font = '12px system-ui';
+  ctx.fillText('Reference Ellipsoid', 20, H-80);
+
+  // Geoid (blue, wavy)
+  ctx.beginPath(); ctx.strokeStyle = '#3a7ac8'; ctx.lineWidth = 2;
+  for(let x=0;x<W;x++){
+    const ang = (x/W)*Math.PI*2 - Math.PI;
+    const r = 95 + 8*Math.sin(x*0.035+t*0.4) + 5*Math.sin(x*0.07-1);
+    const y = H - r + 40;
+    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#3a7ac8'; ctx.fillText('Geoid (MSL)', 20, H-110);
+
+  // Terrain (green, irregular)
+  ctx.beginPath(); ctx.strokeStyle = '#4a9e7a'; ctx.lineWidth = 2.5;
+  for(let x=0;x<W;x++){
+    const y = H - 130 - 30*Math.pow(Math.sin(x*0.012+0.5),2) - 20*Math.sin(x*0.03) - 10*Math.sin(x*0.055+2);
+    if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle='#4a9e7a'; ctx.fillText('Terrain (physical surface)', 20, H-175);
+
+  // Sample point
+  const px = W*0.6;
+  const ellY = H - (95 + 8*Math.sin(px*0.035) + 5*Math.sin(px*0.07-1)) + 40 - 20;
+  const geoidY = H - (95 + 8*Math.sin(px*0.035) + 5*Math.sin(px*0.07-1)) + 40;
+  const terrainY = H - 130 - 30*Math.pow(Math.sin(px*0.012+0.5),2) - 20*Math.sin(px*0.03) - 10*Math.sin(px*0.055+2);
+  const ellipsoidY = H - 90 + 40;
+
+  // Plumb line (dashed)
+  ctx.strokeStyle = isDark?'#aaa':'#888'; ctx.lineWidth=1; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(px,terrainY); ctx.lineTo(px,ellipsoidY+15); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // h arrow
+  ctx.strokeStyle='#185fa5'; ctx.lineWidth=1.5;
+  drawArrow(ctx,px+14,terrainY,px+14,ellipsoidY+10,'#185fa5');
+  ctx.fillStyle='#185fa5'; ctx.font='bold 11px system-ui';
+  ctx.fillText('h',px+18,(terrainY+ellipsoidY)/2);
+
+  // H bracket
+  ctx.strokeStyle='#e07830'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(px-14,terrainY); ctx.lineTo(px-14,geoidY); ctx.stroke();
+  ctx.fillStyle='#e07830'; ctx.fillText('H',px-28,(terrainY+geoidY)/2);
+
+  // N bracket
+  ctx.strokeStyle='#3a7ac8'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(px-30,geoidY); ctx.lineTo(px-30,ellipsoidY+10); ctx.stroke();
+  ctx.fillStyle='#3a7ac8'; ctx.fillText('N',px-44,(geoidY+ellipsoidY)/2+5);
+
+  // P point
+  ctx.fillStyle='#185fa5'; ctx.beginPath(); ctx.arc(px,terrainY,5,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle=isDark?'#e8e6de':'#1a1a18'; ctx.font='bold 12px system-ui'; ctx.fillText('P',px+8,terrainY-4);
+}
+
+function drawArrow(ctx,x1,y1,x2,y2,color) {
+  ctx.strokeStyle=color; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+}
+
+function animateEarth() {
+  if(earthAnim) cancelAnimationFrame(earthAnim);
+  const end = Date.now()+4000;
+  function frame(){ drawEarthSection(true); if(Date.now()<end) earthAnim=requestAnimationFrame(frame); else drawEarthSection(false); }
+  frame();
+}
+
+// ============================================================
+// KEPLER'S LAWS
+// ============================================================
+let kepChart = null;
+function computeKepler() {
+  const day = parseInt(document.getElementById('kep-day').value)||1;
+  const T = parseFloat(document.getElementById('kep-T').value)||365.25;
+  // Earth orbit: a=149.6e6 km, e=0.0167
+  const a=149.6e6, e=0.0167;
+  const M=2*Math.PI*(day-3)/T; // mean anomaly (perihelion ~Jan 3)
+  let E=M; for(let i=0;i<20;i++) E=M+e*Math.sin(E); // Kepler eq
+  const ν=2*Math.atan2(Math.sqrt(1+e)*Math.sin(E/2), Math.sqrt(1-e)*Math.cos(E/2));
+  const r=a*(1-e*Math.cos(E));
+  const v=29.78*Math.sqrt((2/r - 1/a)*a); // km/s approx
+  document.getElementById('kep-r').textContent = (r/1e6).toFixed(3)+' × 10⁶ km';
+  document.getElementById('kep-v').textContent = v.toFixed(3)+' km/s';
+}
+
+function renderKeplerChart() {
+  const labels=[],rs=[];
+  const a=149.6e6,e=0.0167;
+  for(let d=1;d<=365;d++){
+    let E=2*Math.PI*(d-3)/365.25;
+    for(let i=0;i<20;i++) E=2*Math.PI*(d-3)/365.25+e*Math.sin(E);
+    labels.push(d);
+    rs.push(((a*(1-e*Math.cos(E)))/1e6).toFixed(3));
+  }
+  const ctx=document.getElementById('kepler-chart').getContext('2d');
+  if(kepChart) kepChart.destroy();
+  kepChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{label:'Distance (×10⁶ km)',data:rs,borderColor:'#e07830',backgroundColor:'rgba(224,120,48,0.05)',tension:0.4,pointRadius:0}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{title:{display:true,text:'Day of year'},ticks:{color:'#888',maxTicksLimit:12}},
+        y:{title:{display:true,text:'Distance (10⁶ km)'},ticks:{color:'#888'}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function() {
+  renderReferenceTable();
+  computeKepler();
+  setTimeout(renderKeplerChart, 300);
+};
+</script>
+</body>
+</html>
